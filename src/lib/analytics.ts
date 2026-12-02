@@ -11,6 +11,8 @@ export function eventFromElement(el: Element): TrackedEvent | null {
   const data: Record<string, string> = {};
   if (host.dataset.eventLocation) data.location = host.dataset.eventLocation;
   if (host.dataset.eventService) data.service = host.dataset.eventService;
+  if (host.dataset.eventDoor) data.door = host.dataset.eventDoor;
+  if (host.dataset.eventStep) data.step = host.dataset.eventStep;
   return { name: host.dataset.event!, data };
 }
 

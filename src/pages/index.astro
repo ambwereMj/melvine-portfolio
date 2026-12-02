@@ -1,6 +1,7 @@
 ---
 import SiteShell from "../layouts/SiteShell.astro";
 import Hero from "../components/Hero.astro";
+import HeroBoard from "../components/HeroBoard.astro";
 import ProofStrip from "../components/ProofStrip.astro";
 import WorkSection from "../components/WorkSection.astro";
 import ServicesSection from "../components/ServicesSection.astro";
@@ -11,7 +12,7 @@ import ContactSection from "../components/ContactSection.astro";
 import { personJsonLd } from "../lib/seo";
 ---
 <SiteShell title="Melvine Jerry: AI agents, automations and web apps" description="Melvine Jerry builds WhatsApp AI agents, automations and web apps for businesses in Kenya and worldwide." jsonLd={personJsonLd()}>
-  <Hero><ProofStrip /></Hero>
+  <Hero><HeroBoard slot="art" /><ProofStrip /></Hero>
   <WorkSection />
   <ServicesSection />
   <ProcessSection />

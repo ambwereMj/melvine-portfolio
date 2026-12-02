@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import CircuitDiagram from "./CircuitDiagram.astro";
 
 interface Props { entry: CollectionEntry<"work"> }
 const { data, id } = Astro.props.entry;
@@ -7,6 +8,7 @@ const live = data.status === "Live";
 ---
 <article class="module relative flex flex-col gap-1.5 rounded-sm border border-border bg-surface p-3 pt-4 transition-colors hover:border-accent focus-within:border-accent">
   <span class="pins" aria-hidden="true"></span>
+  <CircuitDiagram id={data.diagram} compact />
   <div class="flex flex-wrap items-center gap-1 text-sm">
     <span class="font-semibold">{data.project}</span>
     <span class:list={["status", live ? "text-accent" : "text-accent2-text"]}>{data.status}</span>

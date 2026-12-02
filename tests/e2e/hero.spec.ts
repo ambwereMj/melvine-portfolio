@@ -34,9 +34,9 @@ test("Nairobi gets WhatsApp-first CTAs", async ({ browser, isMobile }) => {
 
 test("London gets call-first CTAs and the local pair is out of the accessibility tree", async ({ browser, isMobile }) => {
   const { ctx, page } = await open(browser, { timezoneId: "Europe/London" }, isMobile);
-  expect(await heroCtaNames(page)).toEqual(["Book a 15-min call", "Email me"]);
+  expect(await heroCtaNames(page)).toEqual(["Book a 15-min call", "Chat on WhatsApp"]);
   await expect(page.locator('#hero [data-for="local"]')).toBeHidden();
-  await expect(page.locator("#hero").getByRole("link", { name: "Chat on WhatsApp" })).toHaveCount(0);
+  await expect(page.locator("#hero").getByRole("link", { name: "See my work" })).toHaveCount(0);
   await ctx.close();
 });
 
@@ -57,12 +57,4 @@ test("no-JS visitors get the local pair", async ({ browser, isMobile }) => {
   expect(await heroCtaNames(page)).toEqual(["Chat on WhatsApp", "See my work"]);
   await ctx.close();
 });
-
-test("reassurance and recruiter lines", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByTestId("reassurance")).toHaveText(PROFILE.reassurance);
-  const recruiter = page.getByTestId("recruiter");
-  await expect(recruiter).toContainText("CV coming soon");
-  await expect(recruiter.getByRole("link", { name: /CV/ })).toHaveCount(0);
-  await expect(recruiter.getByRole("link", { name: "View GitHub" })).toHaveAttribute("href", "https://github.com/ambwereMj");
-});
+// Reassurance and recruiter paths now live in the doors: see hero-doors.spec.ts.

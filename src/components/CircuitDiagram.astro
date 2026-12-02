@@ -1,22 +1,27 @@
 ---
 import { DIAGRAMS, CELL, BOX, tracePath, endPads, type DiagramId } from "../lib/diagrams";
 
-interface Props { id: DiagramId }
+/** compact: decorative card art (aria-hidden, no caption); default: the accessible figure on case pages. */
+interface Props { id: DiagramId; compact?: boolean }
+const { compact = false } = Astro.props;
 const d = DIAGRAMS[Astro.props.id];
+const Wrapper = compact ? "div" : "figure";
 const byId = new Map(d.nodes.map((n) => [n.id, n]));
 const cols = Math.max(...d.nodes.map((n) => n.col)) + 1;
 const rows = Math.max(...d.nodes.map((n) => n.row)) + 1;
 const titleId = `diagram-${Astro.props.id}-title`;
 const edges = d.edges.map(([a, b]) => ({ a: byId.get(a)!, b: byId.get(b)! }));
 ---
-<figure class="circuit my-4">
+<Wrapper class:list={["circuit", compact ? "card-art" : "my-4"]}>
   <svg
-    role="img"
-    aria-labelledby={titleId}
+    role={compact ? undefined : "img"}
+    aria-labelledby={compact ? undefined : titleId}
+    aria-hidden={compact ? "true" : undefined}
+    data-card-art={compact ? "" : undefined}
     viewBox={`0 0 ${cols * CELL.w} ${rows * CELL.h}`}
     class="block h-auto w-full max-w-[480px]"
   >
-    <title id={titleId}>{d.title}</title>
+    {!compact && <title id={titleId}>{d.title}</title>}
     <g class="traces" fill="none" stroke-width="3" stroke-linecap="square">
       {edges.map(({ a, b }) => <path d={tracePath(a, b)} class:list={[(a.planned || b.planned) && "planned"]} />)}
     </g>
@@ -37,15 +42,18 @@ const edges = d.edges.map(([a, b]) => ({ a: byId.get(a)!, b: byId.get(b)! }));
       {edges.flatMap(({ a, b }) => endPads(a, b).map((p) => <circle cx={p.x} cy={p.y} r="5" />))}
     </g>
   </svg>
+  {!compact && (
   <figcaption class="mt-2 text-sm text-muted">
     <span class="sr-only">{d.title}: </span>
     <ol class="list-decimal space-y-0.5 pl-3">
       {d.steps.map((s) => <li>{s}</li>)}
     </ol>
   </figcaption>
-</figure>
+  )}
+</Wrapper>
 
 <style>
+  .card-art svg { max-height: 150px; width: auto; max-width: 100%; }
   .traces path { stroke: var(--c-accent); }
   .traces path.planned { stroke: var(--c-accent2); stroke-dasharray: 8 6; }
   .node rect { fill: var(--c-surface); stroke: var(--c-border); stroke-width: 1.5; }

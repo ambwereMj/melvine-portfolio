@@ -21,7 +21,7 @@ const events = (page: Page) => page.evaluate(() => (window as any).__events as {
 test("hero WhatsApp click is counted once with its location", async ({ browser, isMobile }) => {
   const { ctx, page } = await open(browser, isMobile);
   await page.locator("#hero").getByRole("link", { name: "Chat on WhatsApp" }).click();
-  expect(await events(page)).toEqual([{ name: "whatsapp-click", data: { location: "hero" } }]);
+  expect(await events(page)).toEqual([{ name: "whatsapp-click", data: { location: "hero", door: "business" } }]);
   await ctx.close();
 });
 
@@ -36,6 +36,8 @@ test("sidebar booking click (desktop)", async ({ browser, isMobile }) => {
 test("bottom bar WhatsApp (phone)", async ({ browser, isMobile }) => {
   test.skip(!isMobile, "phone bottom bar");
   const { ctx, page } = await open(browser, true);
+  await page.evaluate(() => document.getElementById("work")!.scrollIntoView({ behavior: "instant" }));
+  await expect(page.getByTestId("bottom-bar")).not.toHaveAttribute("aria-hidden", "true");
   await page.getByTestId("bottom-bar").getByRole("link", { name: /WhatsApp/ }).click();
   expect(await events(page)).toEqual([{ name: "whatsapp-click", data: { location: "bottom-bar" } }]);
   await ctx.close();

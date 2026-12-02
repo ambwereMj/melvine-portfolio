@@ -1,0 +1,108 @@
+---
+// Hero illustration: a WhatsApp message travels along PCB traces into the AI agent, then plays out on a phone.
+// Default markup is the finished state (no JS / reduced motion); src/scripts/hero-illustration.ts animates it.
+import { HERO_CHAT } from "../lib/hero-timeline";
+
+const INPUT_PATH = "M14 52 H96 V110 H150";
+---
+<div data-hero-board data-state="done" class="board">
+  <div class="board-area">
+    <svg data-board-art aria-hidden="true" viewBox="0 0 320 220" class="block h-auto w-full">
+      <path class="trace" d="M14 52 H96 V110 H150" />
+      <path class="trace lit" data-input-trace d={INPUT_PATH} />
+      <path class="trace planned" d="M210 110 H250 V70 H306" />
+      <path class="trace" d="M180 140 V186 H250" />
+      <path class="trace" d="M96 110 V186 H60" />
+      <path class="trace" d="M180 80 V30 H250" />
+      <rect x="2" y="38" width="26" height="28" rx="3" class="chip hot" />
+      <text x="34" y="34" class="mono">guest message</text>
+      <rect x="150" y="80" width="60" height="60" rx="4" class="chip amber" data-agent-chip />
+      <g class="pins">
+        <rect x="156" y="74" width="4" height="6" /><rect x="168" y="74" width="4" height="6" /><rect x="180" y="74" width="4" height="6" /><rect x="192" y="74" width="4" height="6" /><rect x="204" y="74" width="4" height="6" />
+      </g>
+      <text x="180" y="106" text-anchor="middle" class="lbl">AI</text>
+      <text x="180" y="122" text-anchor="middle" class="mono">agent</text>
+      <circle cx="306" cy="70" r="7" class="led" />
+      <text x="232" y="58" class="mono">→ phone</text>
+      <circle r="6" class="pulse" data-pulse cx="0" cy="0" transform="translate(150 110)" />
+    </svg>
+    <a href="/work/opportunity-finder/" class="chip-link" style="right:0;top:4%" aria-label="Opportunity Finder case study">Opportunity Finder</a>
+    <a href="/work/applaude/" class="chip-link" style="left:2%;top:76%" aria-label="Applaude case study">Applaude</a>
+  </div>
+
+  <div class="phone">
+    <div class="phone-top">
+      <span class="font-mono text-xs text-accent2-text">Illustration</span>
+      <button type="button" data-replay class="replay">Replay</button>
+    </div>
+    <!-- Screen readers always get the whole conversation; the animated copy below is decorative. -->
+    <ol aria-label="Illustration: how the WhatsApp agent will handle a guest" class="sr-only">
+      {HERO_CHAT.map((m) => <li>{m.who === "guest" ? "Guest: " : m.who === "agent" ? "Agent: " : ""}{m.text}</li>)}
+    </ol>
+    <ol aria-hidden="true" class="chat" data-chat-visual>
+      {HERO_CHAT.map((m, i) => <li data-line={i} data-shown class:list={["bubble", m.who]}>{m.text}</li>)}
+    </ol>
+  </div>
+</div>
+
+<script>
+  import { initHeroIllustration } from "../scripts/hero-illustration";
+  const el = document.querySelector<HTMLElement>("[data-hero-board]");
+  if (el) initHeroIllustration(el);
+</script>
+
+<style>
+  .board { display: grid; gap: 16px; align-items: center; }
+  /* Desktop: full-width board with the phone overlapping its lower-right corner, like the approved mockup. */
+  @media (width >= 64rem) {
+    .board { display: block; position: relative; min-height: 360px; }
+    .board-area { width: 70%; }
+    .phone { position: absolute; right: 0; top: 96px; width: 210px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.35); }
+  }
+  .board-area { position: relative; }
+  .trace { fill: none; stroke: var(--c-line); stroke-width: 3; }
+  .trace.lit { stroke: var(--c-accent); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c-accent) 60%, transparent)); }
+  .trace.planned { stroke: var(--c-accent2); stroke-dasharray: 6 5; }
+  .chip { fill: var(--c-surface); stroke: var(--c-border); stroke-width: 1.5; }
+  .chip.hot { stroke: var(--c-accent); }
+  .chip.amber { stroke: var(--c-accent2); stroke-dasharray: 5 4; }
+  .pins rect { fill: var(--c-border); }
+  .lbl { font: 600 14px var(--font-mono); fill: var(--c-text); }
+  .mono { font: 11px var(--font-mono); fill: var(--c-muted); }
+  .led { fill: var(--c-accent); filter: drop-shadow(0 0 6px var(--c-accent)); }
+  .pulse { fill: var(--c-accent); filter: drop-shadow(0 0 6px var(--c-accent)); opacity: 0; }
+  .chip-link {
+    position: absolute;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 10px;
+    border: 1px solid var(--c-accent);
+    border-radius: 4px;
+    background: var(--c-surface);
+    font: 0.75rem var(--font-mono);
+    white-space: nowrap;
+    color: var(--c-text);
+  }
+  .chip-link:hover { background: color-mix(in srgb, var(--c-accent) 14%, var(--c-surface)); }
+
+  .phone { border: 2px solid var(--c-border); border-radius: 22px; background: var(--c-surface); padding: 10px 10px 14px; }
+  .phone-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .replay { min-height: 44px; min-width: 44px; padding: 0 8px; border-radius: 4px; font-size: 0.75rem; color: var(--c-muted); text-decoration: underline; text-underline-offset: 3px; }
+  .replay:hover { color: var(--c-text); }
+  .chat { display: grid; gap: 6px; font-size: 0.8125rem; line-height: 1.35; }
+  .bubble { max-width: 88%; padding: 6px 9px; border-radius: 10px; }
+  /* Fade in when a line appears; hiding (reset/replay) is instant so nothing lingers half-visible. */
+  [data-state="playing"] .bubble[data-shown] { transition: opacity 0.3s ease, transform 0.3s ease; }
+  .bubble.guest { background: var(--c-line); color: var(--c-text); }
+  .bubble.agent { margin-left: auto; background: var(--c-accent); color: var(--c-on-accent); }
+  .bubble.system { padding: 2px 0; font: 0.75rem var(--font-mono); color: var(--c-accent2-text); }
+
+  /* While playing or paused, only lines that have been reached are visible (space stays reserved: no layout shift). */
+  [data-state="playing"] .bubble:not([data-shown]),
+  [data-state="paused"] .bubble:not([data-shown]),
+  [data-state="idle"] .bubble:not([data-shown]) { opacity: 0; visibility: hidden; transform: translateY(4px); }
+  [data-state="playing"] .pulse { opacity: 1; }
+  [data-state="playing"] .trace.lit:not([data-on]) { stroke: var(--c-line); filter: none; }
+  [data-state="playing"] [data-agent-chip][data-on] { stroke: var(--c-accent); stroke-dasharray: none; }
+</style>

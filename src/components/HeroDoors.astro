@@ -1,0 +1,60 @@
+---
+// Two clearly separated starting points under the headline: one for businesses, one for recruiters.
+import { PROFILE } from "../content/profile";
+import { WHATSAPP_URL, BOOKING_URL } from "../lib/site";
+import Cta from "./Cta.astro";
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+
+const REPO_URL = "https://github.com/ambwereMj/melvine-portfolio";
+const step = "flex min-h-[48px] items-center gap-1 rounded-sm border border-border px-1.5 py-1 text-sm leading-tight hover:border-accent";
+const num = "font-mono text-accent";
+const doorEvt = (door: string, stepNo?: string) => ({ "data-event-door": door, ...(stepNo ? { "data-event-step": stepNo } : {}) });
+---
+<div class="doors mt-3 grid gap-2">
+  <section data-door="business" aria-labelledby="door-business" class="door">
+    <span class="door-tag">For businesses</span>
+    <h2 id="door-business" class="text-base font-semibold">Need an agent for your business?</h2>
+    <div data-for="local" class="mt-1 grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-1">
+      <Cta href={WHATSAPP_URL} external event="whatsapp-click" location="hero" size="sm" door="business"><WhatsAppIcon />Chat on WhatsApp</Cta>
+      <Cta href="#work" variant="secondary" size="sm" door="business">See my work</Cta>
+    </div>
+    <div data-for="international" class="mt-1 grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-1">
+      <Cta href={BOOKING_URL} event="booking-click" location="hero" size="sm" door="business">Book a 15-min call</Cta>
+      <Cta href={WHATSAPP_URL} external variant="secondary" event="whatsapp-click" location="hero" size="sm" door="business">Chat on WhatsApp</Cta>
+    </div>
+    <p data-testid="reassurance" class="mt-1 text-xs text-pretty text-muted">{PROFILE.reassurance}</p>
+  </section>
+
+  <section data-door="hiring" aria-labelledby="door-hiring" class="door">
+    <span class="door-tag">For recruiters</span>
+    <h2 id="door-hiring" class="text-base font-semibold">Hiring an engineer?</h2>
+    <ol class="mt-1 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-1">
+      <li><a href="/work/opportunity-finder/" class={step} data-event="door-click" data-event-location="hero" {...doorEvt("hiring", "1")}><span class={num}>1</span>Read a case study</a></li>
+      <li><a href={REPO_URL} target="_blank" rel="noopener" class={step} data-event="door-click" data-event-location="hero" {...doorEvt("hiring", "2")}><span class={num}>2</span>Read the code</a></li>
+      <li>
+        {PROFILE.cvUrl
+          ? <a href={PROFILE.cvUrl} download class={step} data-event="cv-download" data-event-location="hero"><span class={num}>3</span>Download CV</a>
+          : <span class={`${step} border-dashed text-muted`}><span class={num}>3</span>CV — coming soon</span>}
+      </li>
+    </ol>
+  </section>
+</div>
+
+<style>
+  .door {
+    position: relative;
+    border: 1px solid var(--c-line);
+    border-radius: 6px;
+    padding: 16px 12px 12px;
+  }
+  .door-tag {
+    position: absolute;
+    top: -9px;
+    left: 10px;
+    padding: 0 6px;
+    background: var(--c-bg);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--c-muted);
+  }
+</style>

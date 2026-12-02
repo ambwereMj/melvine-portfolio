@@ -16,3 +16,8 @@ it("untracked elements give null", () => {
   const b = dom(`<a id="a" href="#">x</a>`);
   expect(eventFromElement(b.querySelector("#a")!)).toBeNull();
 });
+
+it("reads door and step for door clicks", () => {
+  const b = dom(`<a id="a" data-event="door-click" data-event-location="hero" data-event-door="hiring" data-event-step="2">x</a>`);
+  expect(eventFromElement(b.querySelector("#a")!)).toEqual({ name: "door-click", data: { location: "hero", door: "hiring", step: "2" } });
+});

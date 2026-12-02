@@ -96,3 +96,15 @@ test("unknown case study returns a 404 page", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("Page not found");
   await expect(page.getByRole("link", { name: "Go to the home page" })).toHaveAttribute("href", "/");
 });
+
+test("each work card shows its circuit diagram as decorative art", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#work article");
+  await expect(cards).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const art = cards.nth(i).locator('svg[data-card-art][aria-hidden="true"]');
+    await expect(art).toHaveCount(1);
+    await expect(art).toBeVisible();
+    await expect(cards.nth(i).locator("figcaption")).toHaveCount(0);
+  }
+});

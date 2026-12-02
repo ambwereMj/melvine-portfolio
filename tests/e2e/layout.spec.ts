@@ -41,7 +41,10 @@ test.describe("mobile shell", () => {
 
   test("bottom bar visible with WhatsApp + Book call; sidebar nav hidden", async ({ page }) => {
     await page.goto("/");
+    // The bar slides in once the hero doors are scrolled past (see bottom-bar-doors.spec.ts).
+    await page.evaluate(() => document.getElementById("work")!.scrollIntoView({ behavior: "instant" }));
     const bar = page.getByTestId("bottom-bar");
+    await expect(bar).not.toHaveAttribute("aria-hidden", "true");
     await expect(bar).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Sections" })).toBeHidden();
     await expect(bar.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", WHATSAPP_URL);

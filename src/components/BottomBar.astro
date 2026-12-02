@@ -8,6 +8,16 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
   <Cta href={BOOKING_URL} variant="secondary" event="booking-click" location="bottom-bar">Book call</Cta>
 </nav>
 
+<script>
+  import { initBottomBar } from "../scripts/bottom-bar";
+  const bar = document.querySelector<HTMLElement>('[data-testid="bottom-bar"]');
+  if (bar) initBottomBar(bar, document.querySelector<HTMLElement>(".hero-doors"));
+</script>
+
 <style>
-  .bottom-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .bottom-bar {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    transition: transform 0.25s ease;
+  }
+  .bottom-bar[data-hidden="true"] { transform: translateY(110%); }
 </style>
