@@ -29,7 +29,9 @@ const displayFace = `@font-face{font-family:"Schibsted Grotesk";font-style:norma
     <PrefsScript />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={displayFace}></style>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -50,8 +52,7 @@ const displayFace = `@font-face{font-family:"Schibsted Grotesk";font-style:norma
     {UMAMI_WEBSITE_ID && (
       <script is:inline defer src={UMAMI_SCRIPT_URL} data-website-id={UMAMI_WEBSITE_ID} data-do-not-track="true" data-domains={new URL(SITE_URL).host}></script>
     )}
-    <meta name="theme-color" content="#0B0F0E" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B0F0E" />
   </head>
   <body class="bg-bg text-text antialiased">
     <slot />

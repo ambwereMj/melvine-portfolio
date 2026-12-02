@@ -7,6 +7,20 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
   <Cta href={WHATSAPP_URL} external event="whatsapp-click" location="bottom-bar"><WhatsAppIcon />WhatsApp</Cta>
   <Cta href={BOOKING_URL} variant="secondary" event="booking-click" location="bottom-bar">Book call</Cta>
 </nav>
+<script is:inline>
+  // Before first paint: if the hero doors are on screen, start hidden (no flash, no slide on load).
+  (function () {
+    var bar = document.querySelector('[data-testid="bottom-bar"]');
+    var doors = document.querySelector(".hero-doors");
+    if (!bar || !doors) return;
+    var r = doors.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) {
+      bar.setAttribute("data-hidden", "true");
+      bar.setAttribute("aria-hidden", "true");
+      bar.querySelectorAll("a, button").forEach(function (l) { l.setAttribute("tabindex", "-1"); });
+    }
+  })();
+</script>
 
 <script>
   import { initBottomBar } from "../scripts/bottom-bar";
@@ -17,7 +31,7 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 <style>
   .bottom-bar {
     padding-bottom: max(8px, env(safe-area-inset-bottom));
-    transition: transform 0.25s ease;
   }
+  .bottom-bar[data-ready] { transition: transform 0.25s ease; }
   .bottom-bar[data-hidden="true"] { transform: translateY(110%); }
 </style>

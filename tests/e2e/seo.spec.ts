@@ -55,7 +55,7 @@ test("sitemap lists the six real pages only, and robots.txt points to it", async
 
 test("favicon is declared and served", async ({ page, request }) => {
   await page.goto("/");
-  const href = await page.locator('link[rel="icon"]').getAttribute("href");
+  const href = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href");
   expect(href).toBe("/favicon.svg");
   expect((await request.get(href!)).status()).toBe(200);
 });

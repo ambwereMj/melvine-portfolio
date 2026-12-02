@@ -1,7 +1,7 @@
 ---
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
-const btn = "inline-flex min-h-[44px] min-w-[44px] items-center gap-1 rounded-sm border border-border px-1.5 font-mono text-xs text-muted hover:text-text aria-pressed:border-accent aria-pressed:text-accent transition-colors cursor-pointer";
+const btn = "inline-flex min-h-[44px] min-w-[44px] items-center gap-1 rounded-sm border border-border px-1.5 font-mono text-xs text-muted hover:text-text transition-colors cursor-pointer";
 ---
 <div class="flex gap-1" role="group" aria-label="Display preferences">
   <button type="button" class={btn} data-pref="theme" aria-pressed="false" aria-label={compact ? "Light theme" : undefined}>
@@ -25,3 +25,9 @@ const btn = "inline-flex min-h-[44px] min-w-[44px] items-center gap-1 rounded-sm
   });
   syncPrefButtons();
 </script>
+
+<style>
+  /* Pressed look comes from <html> (set before paint), so it never flickers; aria-pressed is synced for assistive tech. */
+  :global([data-theme="light"]) button[data-pref="theme"],
+  :global([data-motion="reduce"]) button[data-pref="motion"] { border-color: var(--c-accent); color: var(--c-accent); }
+</style>

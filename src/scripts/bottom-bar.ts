@@ -21,6 +21,7 @@ export function initBottomBar(bar: HTMLElement, doors: HTMLElement | null): () =
   const update = () => set(doorsVisible && !bar.contains(document.activeElement));
   const io = new IntersectionObserver(([entry]) => { doorsVisible = entry.isIntersecting; update(); }, { threshold: 0 });
   io.observe(doors);
+  requestAnimationFrame(() => requestAnimationFrame(() => bar.setAttribute("data-ready", ""))); // slide only after first paint
   bar.addEventListener("focusout", () => setTimeout(update, 0));
   return () => io.disconnect();
 }

@@ -22,7 +22,7 @@ test("without JavaScript the finished chat is shown", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto("/");
-  await expect(page.locator(board)).toHaveAttribute("data-state", "done");
+  // No JS: the markup is the idle state, and CSS shows the whole conversation.
   await expect(page.locator(`${board} [data-chat-visual] li`)).toHaveText(LINES);
   for (const li of await page.locator(`${board} [data-chat-visual] li`).all()) await expect(li).toBeVisible();
   await ctx.close();

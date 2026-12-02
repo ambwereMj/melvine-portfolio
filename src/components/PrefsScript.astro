@@ -18,5 +18,10 @@ const badgeUntil = Date.parse(`${PROFILE.availability.validUntil}T23:59:59+03:00
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
     if (Date.now() > badgeUntil) d.dataset.badge = "expired";
     d.dataset.audience = !tz || tz.indexOf("Africa/") === 0 ? "local" : "international";
+    // Browser bar colour follows the chosen theme (the meta tag is just below this script).
+    document.addEventListener("DOMContentLoaded", function () {
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", d.dataset.theme === "light" ? "#F4F1EA" : "#0B0F0E");
+    });
   })();
 </script>

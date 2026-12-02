@@ -85,7 +85,7 @@ export function initContactForm(form: HTMLFormElement): void {
           // Lets Melvine hit "reply" in his inbox when the visitor left an email address.
           ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.contact) ? { replyto: v.contact } : {}),
         }),
-        signal: AbortSignal.timeout(Number(form.dataset.timeoutMs) || 15000),
+        signal: timeoutSignal(Number(form.dataset.timeoutMs) || 15000),
       });
       const json = (await res.json().catch(() => ({}))) as { success?: boolean };
       if (!res.ok || json.success !== true) throw new Error(`HTTP ${res.status}`);
@@ -108,4 +108,12 @@ export function initContactForm(form: HTMLFormElement): void {
       }
     });
   }
+}
+
+/** AbortSignal.timeout isn't available before Safari 16 (iOS 15). */
+function timeoutSignal(ms: number): AbortSignal {
+  if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
 }

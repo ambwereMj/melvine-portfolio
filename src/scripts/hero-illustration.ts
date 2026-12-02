@@ -1,12 +1,12 @@
 import { heroTimeline, LOOP_MS, MAX_LOOPS, PULSE_MS } from "../lib/hero-timeline";
 
 /**
- * Drives the hero illustration. States: done (default markup, no-JS, reduced motion, after MAX_LOOPS),
- * idle (waiting to be seen), playing, paused (scrolled away). One rAF clock; Replay restarts from zero.
+ * Drives the hero illustration. States: idle (default markup; CSS shows the finished chat when there's no JS
+ * or motion is reduced), playing, paused (scrolled away), done (after MAX_LOOPS or reduced motion).
+ * One rAF clock; Replay restarts from zero and works again if motion is switched back on.
  */
 export function initHeroIllustration(root: HTMLElement): void {
   const reduced = () => document.documentElement.dataset.motion === "reduce";
-  if (reduced()) return; // keep the finished state
 
   const lines = [...root.querySelectorAll<HTMLElement>("[data-line]")];
   const pulse = root.querySelector<SVGCircleElement>("[data-pulse]");
@@ -86,7 +86,6 @@ export function initHeroIllustration(root: HTMLElement): void {
     else pause();
   }, { threshold: 0.25 }).observe(root);
 
-  // Start hidden-and-waiting; the observer starts it when it's on screen.
-  lines.forEach((l) => l.removeAttribute("data-shown"));
-  set("idle");
+  // Reduced at load: show the finished chat; otherwise wait (idle) until the observer sees it.
+  if (reduced()) finish();
 }

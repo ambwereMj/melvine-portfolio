@@ -18,9 +18,9 @@ export const WHATSAPP_MESSAGE = whatsappMessage("___");
 export const WHATSAPP_URL = whatsappUrlFor("___");
 export const EMAIL = "melvinambwere@gmail.com";
 export const TIMEZONE_LABEL = "EAT (UTC+3)";
-/** Cal.com 15-minute booking link. Until it exists, booking CTAs open an email request instead of a dead end. */
+/** Cal.com 15-minute booking link. Until it exists, booking CTAs go to the contact form (which emails Melvine). */
 export const CAL_URL: string | null = null;
-export const BOOKING_URL = CAL_URL ?? `mailto:${EMAIL}?subject=${encodeURIComponent("15-min call request")}`;
+export const BOOKING_URL = CAL_URL ?? "#contact";
 export const GITHUB_URL = "https://github.com/ambwereMj";
 
 /** In-page anchor on the home page; absolute "/#id" everywhere else (e.g. case-study pages). */
