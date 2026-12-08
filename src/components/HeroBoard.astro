@@ -1,6 +1,7 @@
 ---
 // Hero illustration: a WhatsApp message travels along PCB traces into the AI agent, then plays out on a phone.
-// Default markup is the finished state (no JS / reduced motion); src/scripts/hero-illustration.ts animates it.
+// Markup is the idle state; CSS shows the finished chat with no JS or reduced motion. src/scripts/hero-illustration.ts
+// animates it, adds the comet trail and (desktop, fine pointer) the cursor tilt.
 import { HERO_CHAT } from "../lib/hero-timeline";
 
 const INPUT_PATH = "M14 52 H96 V110 H150";
@@ -8,12 +9,12 @@ const INPUT_PATH = "M14 52 H96 V110 H150";
 <div data-hero-board data-state="idle" class="board">
   <div class="board-area">
     <svg data-board-art aria-hidden="true" viewBox="0 0 320 220" class="block h-auto w-full">
-      <path class="trace" d="M14 52 H96 V110 H150" />
+      <path class="trace" pathLength="1" d="M14 52 H96 V110 H150" />
       <path class="trace lit" data-input-trace d={INPUT_PATH} />
       <path class="trace planned" d="M210 110 H250 V70 H306" />
-      <path class="trace" d="M180 140 V186 H250" />
-      <path class="trace" d="M96 110 V186 H60" />
-      <path class="trace" d="M180 80 V30 H250" />
+      <path class="trace" pathLength="1" d="M180 140 V186 H250" />
+      <path class="trace" pathLength="1" d="M96 110 V186 H60" />
+      <path class="trace" pathLength="1" d="M180 80 V30 H250" />
       <rect x="2" y="38" width="26" height="28" rx="3" class="chip hot" />
       <text x="34" y="34" class="mono">guest message</text>
       <rect x="150" y="80" width="60" height="60" rx="4" class="chip amber" data-agent-chip />
@@ -24,8 +25,12 @@ const INPUT_PATH = "M14 52 H96 V110 H150";
       <text x="180" y="122" text-anchor="middle" class="mono">agent</text>
       <circle cx="306" cy="70" r="7" class="led" />
       <text x="232" y="58" class="mono">→ phone</text>
-      <circle r="6" class="pulse" data-pulse cx="0" cy="0" transform="translate(150 110)" />
     </svg>
+    <!-- The travelling pulse and its comet trail: HTML dots moved with CSS transforms, so the GPU moves them
+         without repainting the board every frame. -->
+    <span class="pulse trail" data-trail="2" aria-hidden="true"></span>
+    <span class="pulse trail" data-trail="1" aria-hidden="true"></span>
+    <span class="pulse" data-pulse aria-hidden="true"></span>
     <a href="/work/opportunity-finder/" class="chip-link" style="right:0;top:4%" aria-label="Opportunity Finder case study">Opportunity Finder</a>
     <a href="/work/applaude/" class="chip-link" style="left:2%;top:76%" aria-label="Applaude case study">Applaude</a>
   </div>
@@ -40,26 +45,49 @@ const INPUT_PATH = "M14 52 H96 V110 H150";
       {HERO_CHAT.map((m) => <li>{m.who === "guest" ? "Guest: " : m.who === "agent" ? "Agent: " : ""}{m.text}</li>)}
     </ol>
     <ol aria-hidden="true" class="chat" data-chat-visual>
-      {HERO_CHAT.map((m, i) => <li data-line={i} class:list={["bubble", m.who]}>{m.text}</li>)}
+      {HERO_CHAT.map((m, i) => <li data-line={i} class:list={["bubble", m.who]} style={`grid-row:${i + 1}`}>{m.text}</li>)}
+      <li data-typing class="typing" style="grid-row:2"><span></span><span></span><span></span></li>
     </ol>
   </div>
 </div>
 
 <script>
-  import { initHeroIllustration } from "../scripts/hero-illustration";
+  import { initHeroIllustration, initBoardTilt } from "../scripts/hero-illustration";
   const el = document.querySelector<HTMLElement>("[data-hero-board]");
-  if (el) initHeroIllustration(el);
+  if (el) {
+    initHeroIllustration(el);
+    initBoardTilt(el);
+  }
 </script>
 
 <style>
   .board { display: grid; gap: 16px; align-items: center; }
-  /* Desktop: full-width board with the phone overlapping its lower-right corner, like the approved mockup. */
+  /* Desktop: board with the phone overlapping its right edge, like the approved mockup. */
   @media (width >= 64rem) {
     .board { display: block; position: relative; min-height: 360px; }
     .board-area { width: 70%; }
     .phone { position: absolute; right: 0; top: 96px; width: 210px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.35); }
+    :global([data-theme="light"]) .phone { box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
   }
-  .board-area { position: relative; }
+  .board-area {
+    position: relative;
+    /* D: cursor tilt (set by initBoardTilt); 0 when untouched. */
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* D: a soft light that follows the cursor across the board. */
+  .board-area::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--glow, 0);
+    transition: opacity 0.4s ease;
+    background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c-accent) 22%, transparent), transparent 70%);
+    mix-blend-mode: screen;
+  }
+  :global([data-theme="light"]) .board-area::after { mix-blend-mode: multiply; }
+
   .trace { fill: none; stroke: var(--c-line); stroke-width: 3; }
   .trace.lit { stroke: var(--c-accent); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c-accent) 60%, transparent)); }
   .trace.planned { stroke: var(--c-accent2); stroke-dasharray: 6 5; }
@@ -70,7 +98,22 @@ const INPUT_PATH = "M14 52 H96 V110 H150";
   .lbl { font: 600 14px var(--font-mono); fill: var(--c-text); }
   .mono { font: 11px var(--font-mono); fill: var(--c-muted); }
   .led { fill: var(--c-accent); filter: drop-shadow(0 0 6px var(--c-accent)); }
-  .pulse { fill: var(--c-accent); filter: drop-shadow(0 0 6px var(--c-accent)); opacity: 0; }
+  .pulse {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    box-shadow: 0 0 10px var(--c-accent);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .pulse[data-trail="1"] { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+  .pulse[data-trail="2"] { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
   .chip-link {
     position: absolute;
     display: inline-flex;
@@ -83,20 +126,40 @@ const INPUT_PATH = "M14 52 H96 V110 H150";
     font: 0.75rem var(--font-mono);
     white-space: nowrap;
     color: var(--c-text);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .chip-link:hover { background: color-mix(in srgb, var(--c-accent) 14%, var(--c-surface)); }
+  .chip-link:hover { background: color-mix(in srgb, var(--c-accent) 14%, var(--c-surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 18%, transparent); }
 
   .phone { border: 2px solid var(--c-border); border-radius: 22px; background: var(--c-surface); padding: 10px 10px 14px; }
   .phone-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .replay { min-height: 44px; min-width: 44px; padding: 0 8px; border-radius: 4px; font-size: 0.75rem; color: var(--c-muted); text-decoration: underline; text-underline-offset: 3px; }
   .replay:hover { color: var(--c-text); }
   .chat { display: grid; gap: 6px; font-size: 0.8125rem; line-height: 1.35; }
-  .bubble { max-width: 88%; padding: 6px 9px; border-radius: 10px; }
-  /* Fade in when a line appears; hiding (reset/replay) is instant so nothing lingers half-visible. */
+  .bubble { max-width: 88%; padding: 6px 9px; border-radius: 10px; grid-column: 1; }
   [data-state="playing"] .bubble[data-shown] { transition: opacity 0.3s ease, transform 0.3s ease; }
-  .bubble.guest { background: var(--c-line); color: var(--c-text); }
-  .bubble.agent { margin-left: auto; background: var(--c-accent); color: var(--c-on-accent); }
+  .bubble.guest { background: var(--c-line); color: var(--c-text); justify-self: start; }
+  .bubble.agent { margin-left: auto; background: var(--c-accent); color: var(--c-on-accent); justify-self: end; }
   .bubble.system { padding: 2px 0; font: 0.75rem var(--font-mono); color: var(--c-accent2-text); }
+
+  /* B: "typing…" sits in the agent reply's slot (same grid cell: no layout shift) between the guest's message and the reply. */
+  .typing {
+    grid-column: 1;
+    justify-self: end;
+    align-self: start;
+    display: inline-flex;
+    gap: 4px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--c-accent) 20%, var(--c-surface));
+    visibility: hidden;
+  }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); }
+  /* Only animate (and only show) while the dots are actually on screen. */
+  [data-state="playing"] .chat:has([data-line="0"][data-shown]):not(:has([data-line="1"][data-shown])) .typing { visibility: visible; }
+  [data-state="playing"] .chat:has([data-line="0"][data-shown]):not(:has([data-line="1"][data-shown])) .typing span { animation: typing 1s ease-in-out infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }
 
   /* While playing or paused, only lines that have been reached are visible (space stays reserved: no layout shift). */
   [data-state="playing"] .bubble:not([data-shown]),
@@ -106,8 +169,31 @@ const INPUT_PATH = "M14 52 H96 V110 H150";
   :global(:root:not([data-motion])) [data-hero-board] .bubble,
   :global(:root[data-motion="reduce"]) [data-hero-board] .bubble { opacity: 1; visibility: visible; transform: none; }
   :global(:root[data-motion="reduce"]) .replay,
-  :global(:root:not([data-motion])) .replay { display: none; }
-  [data-state="playing"] .pulse { opacity: 1; }
+  :global(:root:not([data-motion])) .replay,
+  :global(:root[data-motion="reduce"]) .typing,
+  :global(:root:not([data-motion])) .typing { display: none; }
+  [data-state="playing"][data-pulsing] .pulse { opacity: 1; }
+  [data-state="playing"][data-pulsing] .trail[data-trail="1"] { opacity: 0.45; }
+  [data-state="playing"][data-pulsing] .trail[data-trail="2"] { opacity: 0.2; }
   [data-state="playing"] .trace.lit:not([data-on]) { stroke: var(--c-line); filter: none; }
   [data-state="playing"] [data-agent-chip][data-on] { stroke: var(--c-accent); stroke-dasharray: none; }
+
+  /* A: the board's traces draw themselves the first time it plays. */
+  [data-drawn] .trace[pathLength] { stroke-dasharray: 1; animation: draw 0.9s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
+  [data-drawn] .trace[pathLength]:nth-of-type(4) { animation-delay: 0.15s; }
+  [data-drawn] .trace[pathLength]:nth-of-type(5) { animation-delay: 0.3s; }
+  [data-drawn] .trace[pathLength]:nth-of-type(6) { animation-delay: 0.45s; }
+  [data-drawn] .trace.planned { animation: fade-in 0.6s 0.5s both; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  /* B: agent pins light up one after another as the pulse arrives; the LED blinks at the handoff. */
+  [data-state="playing"] [data-agent-chip][data-on] + .pins rect { animation: pin 0.45s ease-out both; }
+  [data-state="playing"] [data-agent-chip][data-on] + .pins rect:nth-child(2) { animation-delay: 0.06s; }
+  [data-state="playing"] [data-agent-chip][data-on] + .pins rect:nth-child(3) { animation-delay: 0.12s; }
+  [data-state="playing"] [data-agent-chip][data-on] + .pins rect:nth-child(4) { animation-delay: 0.18s; }
+  [data-state="playing"] [data-agent-chip][data-on] + .pins rect:nth-child(5) { animation-delay: 0.24s; }
+  @keyframes pin { to { fill: var(--c-accent); } }
+  [data-state="playing"]:has([data-line="3"][data-shown]) .led { animation: blink 0.35s ease-in-out 3; }
+  @keyframes blink { 50% { opacity: 0.15; } }
 </style>

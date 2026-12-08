@@ -3,10 +3,27 @@ interface Props { href: string; variant?: "primary" | "secondary"; external?: bo
 const { href, variant = "primary", external = false, class: extra = "", event, location, service, size = "md", door } = Astro.props;
 const base = `inline-flex min-h-[48px] items-center justify-center gap-1 rounded-sm font-semibold transition-colors ${size === "sm" ? "px-1.5 text-sm" : "px-2.5"}`;
 const styles = {
-  primary: "bg-accent text-on-accent hover:brightness-110",
+  primary: "cta-primary bg-accent text-on-accent hover:brightness-110",
   secondary: "border border-border text-text hover:border-accent hover:text-accent",
 };
 ---
-<a href={href} class:list={[base, styles[variant], extra]} {...(external ? { target: "_blank", rel: "noopener" } : {})} data-event={event} data-event-location={event && location} data-event-service={event && service} data-event-door={event && door}>
+<a href={href} class:list={["cta", base, styles[variant], extra]} {...(external ? { target: "_blank", rel: "noopener" } : {})} data-event={event} data-event-location={event && location} data-event-service={event && service} data-event-door={event && door}>
   <slot />
 </a>
+
+<style>
+  /* F: soft press on every CTA; a light sheen sweeps across the filled button on hover. */
+  .cta { transition: transform 0.15s ease, filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+  .cta:active { transform: scale(0.98); }
+  .cta-primary { position: relative; overflow: hidden; isolation: isolate; }
+  .cta-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .cta-primary:hover::after { transform: translateX(120%); }
+</style>

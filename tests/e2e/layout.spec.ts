@@ -71,7 +71,8 @@ test("every visible link and button is at least 44×44", async ({ page }) => {
         return s.visibility !== "hidden" && s.display !== "none" && r.width > 0 && r.height > 0 && !e.classList.contains("sr-only");
       })
       .map((e) => ({ text: e.textContent?.trim() || e.getAttribute("aria-label"), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height }))
-      .filter((x) => x.w < 44 || x.h < 44),
+      // 0.01px tolerance: the hero board's (resting) 3D tilt transform measures 44px chips as 43.99999px.
+      .filter((x) => x.w < 43.99 || x.h < 43.99),
   );
   expect(small).toEqual([]);
 });

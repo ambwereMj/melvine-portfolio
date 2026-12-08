@@ -8,17 +8,18 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
   <Cta href={BOOKING_URL} variant="secondary" event="booking-click" location="bottom-bar">Book call</Cta>
 </nav>
 <script is:inline>
-  // Before first paint: if the hero doors are on screen, start hidden (no flash, no slide on load).
+  // With JS the bar starts off-screen (CSS below) so it can't flash before this runs; this decides once, before first paint:
+  // stay hidden while the hero doors are on screen, otherwise show.
   (function () {
     var bar = document.querySelector('[data-testid="bottom-bar"]');
+    if (!bar) return;
     var doors = document.querySelector(".hero-doors");
-    if (!bar || !doors) return;
-    var r = doors.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < window.innerHeight) {
+    var r = doors && doors.getBoundingClientRect();
+    if (r && r.bottom > 0 && r.top < window.innerHeight) {
       bar.setAttribute("data-hidden", "true");
       bar.setAttribute("aria-hidden", "true");
       bar.querySelectorAll("a, button").forEach(function (l) { l.setAttribute("tabindex", "-1"); });
-    }
+    } else bar.setAttribute("data-hidden", "false");
   })();
 </script>
 
@@ -33,5 +34,6 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
   .bottom-bar[data-ready] { transition: transform 0.25s ease; }
-  .bottom-bar[data-hidden="true"] { transform: translateY(110%); }
+  .bottom-bar[data-hidden="true"],
+  :global(:root[data-motion]) .bottom-bar:not([data-hidden]) { transform: translateY(110%); }
 </style>

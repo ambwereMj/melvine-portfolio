@@ -6,7 +6,7 @@ interface Props { entry: CollectionEntry<"work"> }
 const { data, id } = Astro.props.entry;
 const live = data.status === "Live";
 ---
-<article class="module relative flex flex-col gap-1.5 rounded-sm border border-border bg-surface p-3 pt-4 transition-colors hover:border-accent focus-within:border-accent">
+<article class="module relative flex flex-col gap-1.5 rounded-sm border border-border bg-surface p-3 pt-4 hover:border-accent focus-within:border-accent">
   <span class="pins" aria-hidden="true"></span>
   <CircuitDiagram id={data.diagram} compact />
   <div class="flex flex-wrap items-center gap-1 text-sm">
@@ -26,6 +26,12 @@ const live = data.status === "Live";
 </article>
 
 <style>
+  /* F: cards lift slightly with a glowing edge. */
+  .module { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease, border-color 0.2s ease; }
+  .module:hover, .module:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 40%, transparent), 0 14px 34px -12px color-mix(in srgb, var(--c-accent) 35%, transparent);
+  }
   /* Row of header pins along the top edge: the card is a "module" plugged into the board. */
   .pins {
     position: absolute;

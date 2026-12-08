@@ -23,7 +23,7 @@ const edges = d.edges.map(([a, b]) => ({ a: byId.get(a)!, b: byId.get(b)! }));
   >
     {!compact && <title id={titleId}>{d.title}</title>}
     <g class="traces" fill="none" stroke-width="3" stroke-linecap="square">
-      {edges.map(({ a, b }) => <path d={tracePath(a, b)} class:list={[(a.planned || b.planned) && "planned"]} />)}
+      {edges.map(({ a, b }) => <path d={tracePath(a, b)} pathLength={a.planned || b.planned ? undefined : 1} class:list={[(a.planned || b.planned) && "planned"]} />)}
     </g>
     {d.nodes.map((n) => {
       const x = n.col * CELL.w + (CELL.w - BOX.w) / 2;

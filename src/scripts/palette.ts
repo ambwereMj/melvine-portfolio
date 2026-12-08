@@ -28,7 +28,7 @@ export function initPalette(): void {
 
   const visible = () => options.filter((o) => !o.hidden);
 
-  function select(index: number) {
+  function select(index: number, scroll = true) {
     const list = visible();
     options.forEach((o) => o.setAttribute("aria-selected", "false"));
     if (list.length === 0) {
@@ -40,7 +40,7 @@ export function initPalette(): void {
     const el = list[active];
     el.setAttribute("aria-selected", "true");
     input.setAttribute("aria-activedescendant", el.id);
-    el.scrollIntoView({ block: "nearest" });
+    if (scroll) el.scrollIntoView({ block: "nearest" });
   }
 
   function filter() {
@@ -135,7 +135,7 @@ export function initPalette(): void {
   });
   dialog.addEventListener("mousemove", (e) => {
     const option = (e.target as Element).closest<HTMLElement>("[role=option]");
-    if (option && !option.hidden && option.getAttribute("aria-selected") !== "true") select(visible().indexOf(option));
+    if (option && !option.hidden && option.getAttribute("aria-selected") !== "true") select(visible().indexOf(option), false);
   });
   input.addEventListener("input", filter);
   input.addEventListener("keydown", (e) => {

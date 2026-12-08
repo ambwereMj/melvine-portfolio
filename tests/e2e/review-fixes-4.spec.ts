@@ -6,7 +6,7 @@ test("picking the section you're already on still scrolls to it", async ({ page,
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   else await page.keyboard.press("Control+k");
   await page.getByRole("option", { name: "Work", exact: true }).click();
-  await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById("work")!.getBoundingClientRect().top))).toBeLessThan(60);
+  await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById("work")!.getBoundingClientRect().top))).toBeLessThan(100); // lands just below the sticky phone header
   expect(await page.evaluate(() => location.hash)).toBe("#work");
 });
 

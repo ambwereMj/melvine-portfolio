@@ -75,3 +75,49 @@ section[tabindex="-1"]:focus { outline: none; }
 .prose h2 { margin-top: 32px; font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
 .prose p { margin-top: 16px; }
 .prose strong { color: var(--c-text); }
+
+/* G: no grey tap flash on Android; the page behind the open command palette doesn't scroll. */
+a, button { -webkit-tap-highlight-color: transparent; }
+html:has(dialog[open]) { overflow: hidden; }
+
+/* G: on phones the header is sticky, so jumped-to sections land below it. Unlayered to beat scroll-mt utilities. */
+@media (width < 64rem) {
+  main section[id] { scroll-margin-top: 76px; }
+}
+
+/* F: quiet underlined links warm to the accent on hover. */
+a.underline { transition: text-decoration-color 0.2s ease, color 0.2s ease; }
+a.underline:hover { text-decoration-color: var(--c-accent); }
+
+/* E: scroll reveals (zero JS). Only where the browser supports scroll-driven animations and motion is on;
+   elsewhere everything is simply visible. */
+@supports (animation-timeline: view()) {
+  @keyframes reveal { from { opacity: 0; transform: translateY(28px); } }
+  @keyframes draw-on { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes solder {
+    from { transform: scale(0.6); box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-accent) 70%, transparent); }
+    60% { transform: scale(1.08); box-shadow: 0 0 0 8px transparent; }
+    to { transform: scale(1); }
+  }
+  :root[data-motion="full"] #work article,
+  :root[data-motion="full"] #services article,
+  :root[data-motion="full"] #lab li {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+  :root[data-motion="full"] #work .card-art path[pathLength] {
+    stroke-dasharray: 1;
+    animation: draw-on linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 40%;
+  }
+  :root[data-motion="full"] .steps > li .step-pad {
+    animation: solder linear both;
+    animation-timeline: view();
+  }
+  :root[data-motion="full"] .steps > li:nth-child(1) .step-pad { animation-range: entry 20% cover 30%; }
+  :root[data-motion="full"] .steps > li:nth-child(2) .step-pad { animation-range: entry 35% cover 38%; }
+  :root[data-motion="full"] .steps > li:nth-child(3) .step-pad { animation-range: entry 50% cover 46%; }
+  :root[data-motion="full"] .steps > li:nth-child(4) .step-pad { animation-range: entry 65% cover 54%; }
+}

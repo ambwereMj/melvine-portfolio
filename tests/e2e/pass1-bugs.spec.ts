@@ -22,10 +22,14 @@ test("phone bottom bar is already hidden on the first frame of the home page", a
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
-    requestAnimationFrame(() => {
+    // Record the bar's state on the first frame in which it exists (under load a frame can be drawn before it is parsed).
+    const check = () => {
       const bar = document.querySelector('[data-testid="bottom-bar"]');
-      (window as any).__firstFrame = bar?.getAttribute("data-hidden") ?? "missing";
-    });
+      // What the visitor sees: is the bar pushed below the screen edge?
+      if (bar) (window as any).__firstFrame = String(bar.getBoundingClientRect().top >= innerHeight - 1);
+      else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
   });
   await page.goto("/");
   expect(await page.evaluate(() => (window as any).__firstFrame)).toBe("true");

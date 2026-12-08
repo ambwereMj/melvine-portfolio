@@ -2,7 +2,7 @@
 import PrefToggles from "./PrefToggles.astro";
 import { sectionHref } from "../lib/site";
 ---
-<header class="flex items-center justify-between gap-2 border-b border-line px-2 py-1 lg:hidden">
+<header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-bg px-2 py-1 lg:hidden">
   <a href={sectionHref("hero", Astro.url.pathname)} class="inline-flex min-h-[44px] items-center font-display text-lg font-bold tracking-tight">Melvine Jerry</a>
   <div class="flex gap-1">
     <PrefToggles compact />
